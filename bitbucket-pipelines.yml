@@ -1,0 +1,121 @@
+image: node:21
+
+pipelines:
+  custom: # Pipelines that can only be triggered manually
+    develepment:
+      - step:
+          name: Build
+          script:
+            - npm install --legacy-peer-deps
+            - npm run build
+          artifacts:
+            - dist/**
+      - step:
+          name: Deploy to S3
+          deployment: staging
+          script:
+            - pipe: atlassian/aws-s3-deploy:1.2.0
+              variables:
+                AWS_ACCESS_KEY_ID: $AWS_ACCESS_KEY_ID
+                AWS_SECRET_ACCESS_KEY: $AWS_SECRET_ACCESS_KEY
+                AWS_DEFAULT_REGION: $AWS_DEFAULT_REGION
+                S3_BUCKET: $DEV_BUCKET_NAME
+                LOCAL_PATH: "dist"
+      - step:
+          name: Invalidate Cloudfront Cache
+          script:
+            - pipe: atlassian/aws-cloudfront-invalidate:0.7.0
+              variables:
+                AWS_ACCESS_KEY_ID: $AWS_ACCESS_KEY_ID
+                AWS_SECRET_ACCESS_KEY: $AWS_SECRET_ACCESS_KEY
+                AWS_DEFAULT_REGION: $AWS_DEFAULT_REGION
+                DISTRIBUTION_ID: $DEV_DISTRIBUTION_ID     
+                   
+    production:
+      - step:
+          name: Build
+          script:
+            - npm install --legacy-peer-depsn
+            - npm run build
+          artifacts:
+            - dist/**
+      - step:
+          name: Deploy to S3
+          deployment: staging
+          script:
+            - pipe: atlassian/aws-s3-deploy:1.2.0
+              variables:
+                AWS_ACCESS_KEY_ID: $AWS_ACCESS_KEY_ID_PREPROD
+                AWS_SECRET_ACCESS_KEY: $AWS_SECRET_ACCESS_KEY_PREPROD
+                AWS_DEFAULT_REGION: $AWS_DEFAULT_REGION
+                S3_BUCKET: $PREPROD_BUCKET_NAME
+                LOCAL_PATH: "dist"
+      - step:
+          name: Invalidate Cloudfront Cache
+          script:
+            - pipe: atlassian/aws-cloudfront-invalidate:0.7.0
+              variables:
+                AWS_ACCESS_KEY_ID: $AWS_ACCESS_KEY_ID_PREPROD
+                AWS_SECRET_ACCESS_KEY: $AWS_SECRET_ACCESS_KEY_PREPROD
+                AWS_DEFAULT_REGION: $AWS_DEFAULT_REGION
+                DISTRIBUTION_ID: $PREPROD_DISTRIBUTION_ID        
+              
+
+  branches:
+    mvp-1:
+      - step:
+          name: Build
+          script:
+            - npm install --legacy-peer-deps
+            - npm run build
+          artifacts:
+            - dist/**
+      - step:
+          name: Deploy to S3
+          deployment: staging
+          script:
+            - pipe: atlassian/aws-s3-deploy:1.2.0
+              variables:
+                AWS_ACCESS_KEY_ID: $AWS_ACCESS_KEY_ID
+                AWS_SECRET_ACCESS_KEY: $AWS_SECRET_ACCESS_KEY
+                AWS_DEFAULT_REGION: $AWS_DEFAULT_REGION
+                S3_BUCKET: $DEV_BUCKET_NAME
+                LOCAL_PATH: "dist"
+      - step:
+          name: Invalidate Cloudfront Cache
+          script:
+            - pipe: atlassian/aws-cloudfront-invalidate:0.7.0
+              variables:
+                AWS_ACCESS_KEY_ID: $AWS_ACCESS_KEY_ID
+                AWS_SECRET_ACCESS_KEY: $AWS_SECRET_ACCESS_KEY
+                AWS_DEFAULT_REGION: $AWS_DEFAULT_REGION
+                DISTRIBUTION_ID: $DEV_DISTRIBUTION_ID  
+
+    master:
+      - step:
+          name: Build
+          script:
+            - npm install --legacy-peer-deps
+            - npm run build
+          artifacts:
+            - dist/**
+      - step:
+          name: Deploy to S3
+          deployment: staging
+          script:
+            - pipe: atlassian/aws-s3-deploy:1.2.0
+              variables:
+                AWS_ACCESS_KEY_ID: $AWS_ACCESS_KEY_ID
+                AWS_SECRET_ACCESS_KEY: $AWS_SECRET_ACCESS_KEY
+                AWS_DEFAULT_REGION: $AWS_DEFAULT_REGION
+                S3_BUCKET: $PROD_BUCKET_NAME
+                LOCAL_PATH: "dist"
+      - step:
+          name: Invalidate Cloudfront Cache
+          script:
+            - pipe: atlassian/aws-cloudfront-invalidate:0.7.0
+              variables:
+                AWS_ACCESS_KEY_ID: $AWS_ACCESS_KEY_ID
+                AWS_SECRET_ACCESS_KEY: $AWS_SECRET_ACCESS_KEY
+                AWS_DEFAULT_REGION: $AWS_DEFAULT_REGION
+                DISTRIBUTION_ID: $PROD_DISTRIBUTION_ID             
